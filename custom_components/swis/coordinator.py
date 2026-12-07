@@ -3,14 +3,20 @@ from __future__ import annotations
 
 import logging
 import re
+import ssl
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
+import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import format_mac
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from .api import SwisAuthError, SwisClient, SwisConnectionError, SwisError
 
@@ -69,6 +75,20 @@ class SwisNodeData:
     mac_address: str | None = None
 
 
+def _connection_failed(err: SwisConnectionError) -> UpdateFailed:
+    """Return the UpdateFailed to raise for a SwisConnectionError.
+
+    A timeout or a connection that could not be made means SolarWinds is
+    unreachable, which the coordinator logs once at info level. A failed TLS
+    handshake or certificate check means the host answered, so it stays a
+    plain UpdateFailed and is logged as an error.
+    """
+    message = f"Could not reach SolarWinds: {err}"
+    if isinstance(err.__cause__, (aiohttp.ClientSSLError, ssl.SSLError)):
+        return UpdateFailed(message)
+    return UpdateFailedUnreachable(message)
+
+
 class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
     """Poll SWIS for nodes and their volumes on a schedule."""
 
@@ -114,7 +134,7 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
         except SwisAuthError as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except SwisConnectionError as err:
-            raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+            raise _connection_failed(err) from err
         except SwisError as err:
             raise UpdateFailed(f"Error querying SolarWinds: {err}") from err
 
@@ -131,7 +151,7 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
         except SwisAuthError as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except SwisConnectionError as err:
-            raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+            raise _connection_failed(err) from err
 
         for node_id, mac in macs.items():
             node = result.get(node_id)
@@ -144,7 +164,7 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
             except SwisAuthError as err:
                 raise UpdateFailed(f"Authentication failed: {err}") from err
             except SwisConnectionError as err:
-                raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+                raise _connection_failed(err) from err
 
         return result
 
