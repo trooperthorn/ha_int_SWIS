@@ -13,14 +13,14 @@ See [docs/README.md](docs/README.md) for design notes.
 
 - **Devices**: one Home Assistant device per SolarWinds node (`Orion.Nodes`).
 - **Sensors** per node:
-  - **State** — Up / Down / Warning / etc. (from `Orion.Nodes.Status`), with
+  - **State**: Up / Down / Warning / etc. (from `Orion.Nodes.Status`), with
     IP address, vendor, machine type, location and other details as attributes.
   - **CPU utilization** (%)
   - **Memory utilization** (%), with total memory (GB) as an attribute
-  - **Uptime** — how long the node has been up, e.g. `2 Days`, from
+  - **Uptime**: how long the node has been up, e.g. `2 Days`, from
     `Orion.Nodes.SystemUpTime`, with the last boot time as an attribute
-  - **Response time** (ms) — disabled by default, diagnostic entity
-  - **`<Volume> used`** (%) — one sensor per fixed disk/volume on the node,
+  - **Response time** (ms): disabled by default, diagnostic entity
+  - **`<Volume> used`** (%): one sensor per fixed disk/volume on the node,
     with size/used/free (GB) as attributes
 - **Unavailable metrics stay unavailable**: SolarWinds reports `-2` on a
   gauge metric (CPU, memory, response time, volume percent used) when it
@@ -29,7 +29,7 @@ See [docs/README.md](docs/README.md) for design notes.
 - **Cross-integration device matching**: when SolarWinds can determine a
   node's MAC address (via the NPM module's interface data, if licensed),
   it's attached to the device as a network connection. Other integrations
-  that identify the same physical device by MAC — e.g. **UniFi Network** —
+  that identify the same physical device by MAC, e.g. **UniFi Network**,
   will merge into the same Home Assistant device instead of creating a
   second one.
 - **Web Console link**: each device's "Visit device" link opens that exact
@@ -37,9 +37,9 @@ See [docs/README.md](docs/README.md) for design notes.
   (`.../Orion/NetPerfMon/NodeDetails.aspx?NetObject=N:<NodeID>`). The
   console's own address is auto-detected from `Orion.Websites` (the primary
   web server, or `ExternalUrl` if your deployment sets one), so it doesn't
-  need to be typed in — see [Configuration](#configuration) to override it.
+  need to be typed in; see [Configuration](#configuration) to override it.
 - New nodes and volumes discovered by SolarWinds are automatically added as
-  entities on the next poll — no reconfiguration needed.
+  entities on the next poll, with no reconfiguration needed.
 
 ## Requirements
 
@@ -47,22 +47,30 @@ See [docs/README.md](docs/README.md) for design notes.
   later, with the SWIS REST API reachable on port **17774**.
 - An Orion account (local or Active Directory) with permission to read
   `Orion.Nodes` and `Orion.Volumes`. A dedicated, least-privilege, read-only
-  account is recommended — see
+  account is recommended; see
   [accounts-and-permissions](https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/main/docs/automation/accounts-and-permissions.md).
 
 ## Installation
 
-### HACS (recommended)
+Requires Home Assistant 2026.12.0 or later.
 
-1. In HACS, add this repository as a custom repository (category: Integration).
-2. Install "SolarWinds Observability (SWIS)".
-3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-start -->
+### Marketplace
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=trooperthorn&repository=ha_int_SWIS&category=integration)
+
+1. Open the link above. The Marketplace (**Settings → Marketplace**) offers to
+   add this repository as a custom repository, which needs a GitHub
+   connection.
+2. Install **SolarWinds Observability (SWIS)**. A first install loads without
+   a restart; an update asks for one.
 
 ### Manual
 
 1. Copy `custom_components/swis` into your Home Assistant `config/custom_components/`
    directory.
 2. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -73,10 +81,10 @@ Configuration is done entirely through the UI:
 2. Enter:
    - **Host or IP address** of the SolarWinds server
    - **SWIS REST port** (default `17774`)
-   - **Username** / **Password** — an Orion local or AD account
-   - **Verify SSL certificate** — SWIS presents a self-signed certificate by
+   - **Username** / **Password**: an Orion local or AD account
+   - **Verify SSL certificate**: SWIS presents a self-signed certificate by
      default; see the note below
-   - **Web Console URL override** (optional) — normally left blank; the
+   - **Web Console URL override** (optional): normally left blank; the
      console's base URL is auto-detected from `Orion.Websites` each poll.
      Set this only if that address isn't reachable by the browser using the
      integration (e.g. an internal FQDN behind a reverse proxy), e.g.
@@ -99,7 +107,7 @@ trusted certificate in production.
 The integration polls the SWIS REST `/Query` endpoint (`POST .../Json/Query`)
 with parameterized SWQL, authenticating over HTTP Basic Auth as documented in
 the [SWIS REST API guide](https://github.com/trooperthorn/SolarWinds_OrionGuides/blob/main/docs/swis/rest-api.md).
-It is entirely read-only — no writes are made to your SolarWinds server.
+It is entirely read-only: no writes are made to your SolarWinds server.
 
 Each poll runs:
 
@@ -113,10 +121,10 @@ Each poll runs:
 
 ## Brand assets
 
-`icon.png`/`logo.png` at the repo root are used by HACS. The native Home
-Assistant integration-picker icon requires a one-time submission to
-[home-assistant/brands](https://github.com/home-assistant/brands); see
-[`brands/README.md`](brands/README.md) for the prepared assets and steps.
+The integration ships its icon and logo in `custom_components/swis/brand/`.
+Since Home Assistant 2026.3, a custom integration's own `brand/` folder
+supplies the images Home Assistant shows for it, so they do not have to be
+submitted to [home-assistant/brands](https://github.com/home-assistant/brands).
 
 ## Credits
 
