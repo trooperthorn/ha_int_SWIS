@@ -10,7 +10,11 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import format_mac
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from .api import SwisAuthError, SwisClient, SwisConnectionError, SwisError
 
@@ -114,7 +118,7 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
         except SwisAuthError as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except SwisConnectionError as err:
-            raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+            raise UpdateFailedUnreachable(f"Could not reach SolarWinds: {err}") from err
         except SwisError as err:
             raise UpdateFailed(f"Error querying SolarWinds: {err}") from err
 
@@ -131,7 +135,7 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
         except SwisAuthError as err:
             raise UpdateFailed(f"Authentication failed: {err}") from err
         except SwisConnectionError as err:
-            raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+            raise UpdateFailedUnreachable(f"Could not reach SolarWinds: {err}") from err
 
         for node_id, mac in macs.items():
             node = result.get(node_id)
@@ -144,7 +148,9 @@ class SwisDataUpdateCoordinator(DataUpdateCoordinator[dict[int, SwisNodeData]]):
             except SwisAuthError as err:
                 raise UpdateFailed(f"Authentication failed: {err}") from err
             except SwisConnectionError as err:
-                raise UpdateFailed(f"Could not reach SolarWinds: {err}") from err
+                raise UpdateFailedUnreachable(
+                    f"Could not reach SolarWinds: {err}"
+                ) from err
 
         return result
 
