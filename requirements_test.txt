@@ -7,4 +7,4 @@ pytest-homeassistant==2026.12.2
 habluetooth==9.0.0
 homeassistant==2026.12.2
 mypy==2.4.1
-ruff==0.17.7
+ruff==0.17.8
