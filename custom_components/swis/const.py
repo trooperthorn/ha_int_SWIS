@@ -20,7 +20,7 @@ MANUFACTURER = "SolarWinds"
 # sensor reporting exactly this value as unavailable rather than a real reading.
 UNAVAILABLE_METRIC_VALUE = -2
 
-# Orion.Nodes.Status values that count as unmanaged/no data, mirrored from
+# Display names for Orion.Nodes.Status values, mirrored from
 # Orion.StatusInfo (see docs/reference/status-codes.md in the SolarWinds_OrionGuides repo).
 STATUS_NAMES: dict[int, str] = {
     0: "Unknown",
