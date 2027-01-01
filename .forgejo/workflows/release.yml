@@ -79,14 +79,20 @@ jobs:
       # resumes the draft; a published release is never touched. Forgejo has no
       # immutable releases, so a protected-tag rule on the repository is what
       # keeps a published tag from moving.
+      # That rule allows release-bot but cannot allow the job's automatic token,
+      # so the tag and release are created with the release-bot token.
       - name: Stage the tag and draft, then publish
         if: steps.version.outputs.publish == 'true'
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ secrets.RELEASE_BOT_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Configure the RELEASE_BOT_TOKEN secret (release-bot user, write:repository and read:user)."
+            exit 1
+          fi
           API="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
           api() {
             curl -fsS -H "Authorization: token ${TOKEN}" \
