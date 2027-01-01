@@ -4,10 +4,10 @@
 # becomes the release-bot user's token, and gh calls become Forgejo API calls.
 name: Prepare release
 
+# Called by release.yml as its last job. On GitHub this starts from a
+# workflow_run trigger; that trigger did not fire on Forgejo 17.
 on:
-  workflow_run:
-    workflows: ["Release"]
-    types: [completed]
+  workflow_call:
 
 concurrency:
   group: prepare-release-${{ github.repository }}
@@ -19,9 +19,6 @@ permissions:
 
 jobs:
   prepare:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
       - name: Check out current main and all release tags

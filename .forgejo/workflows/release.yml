@@ -128,3 +128,11 @@ jobs:
 
           api -X PATCH "$API/releases/$RELEASE_ID" -o /dev/null -d '{"draft": false}'
           echo "Published $TAG from $GITHUB_SHA."
+
+  # Runs only after the release job succeeded on main, which is the condition
+  # the GitHub workflow_run trigger expresses.
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    needs: release
+    uses: ./.forgejo/workflows/prepare-release.yml
+    secrets: inherit
